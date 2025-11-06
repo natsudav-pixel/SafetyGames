@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมความปลอดภัยในการทำงาน</title>
+<style>
+  body {
+    font-family: "Prompt", sans-serif;
+    background-color: #eef5ff;
+    text-align: center;
+    padding: 20px;
+  }
+  .box {
+    background: #fff;
+    border-radius: 15px;
+    padding: 25px;
+    max-width: 500px;
+    margin: 30px auto;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  button {
+    display: block;
+    margin: 10px auto;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #0078ff;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button:hover { background: #005ecb; }
+  input {
+    padding: 10px;
+    width: 80%;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+  }
+  h1 { color: #005ecb; }
+</style>
+</head>
+<body>
+
+<h1>🦺 เกมความรู้ความเข้าใจด้านความปลอดภัย</h1>
+
+<div id="login" class="box">
+  <h2>กรอกรหัสพนักงานก่อนเริ่มเล่น</h2>
+  <input type="text" id="empID" placeholder="เช่น EMP1234">
+  <button onclick="startGame()">เริ่มเกม</button>
+</div>
+
+<div id="game" class="box" style="display:none;">
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+  <p id="score">คะแนน: 0</p>
+</div>
+
+<div id="end" class="box" style="display:none;">
+  <h2 id="finalText"></h2>
+  <p>ขอบคุณที่ร่วมเล่นเกมความปลอดภัย 💙</p>
+</div>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbx-Y9mGMkXu2j_-uBElPP7qHcbO6_sPobOsmWOh5uH9P_XZ2FSqtQorSj1Y7U2Iw5pB/exec"; // 🔗 ใส่ URL จาก Google Apps Script ของจินตรงนี้
+
+const quiz = [
+  { q: "ก่อนเข้าเขตโรงงาน ควรทำสิ่งใดก่อน?", a: ["ใส่ PPE ให้ครบ", "ถือโทรศัพท์เข้าไปเลย", "ถอดรองเท้า"], correct: 0 },
+  { q: "ข้อใดคือการปฏิบัติที่ปลอดภัย?", a: ["ตรวจเครื่องมือก่อนใช้งาน", "เล่นมือถือระหว่างทำงาน", "ใช้เครื่องจักรโดยไม่แจ้งหัวหน้า"], correct: 0 },
+  { q: "เมื่อเกิดเหตุไฟไหม้ ควรทำสิ่งใดก่อน?", a: ["หนีออกจากพื้นที่ทันที", "เก็บของก่อนหนี", "รอหัวหน้าเรียก"], correct: 0 },
+  { q: "PPE ย่อมาจากอะไร?", a: ["Personal Protective Equipment", "Power Pressure Engine", "Professional Protection Exam"], correct: 0 },
+  { q: "ข้อใดไม่ควรทำขณะใช้เครื่องจักร?", a: ["ใส่ถุงมือหลวม", "ตรวจสภาพเครื่องก่อนใช้", "แจ้งหัวหน้าก่อนเริ่มงาน"], correct: 0 }
+];
+
+let empID = "";
+let current = 0;
+let score = 0;
+
+function startGame() {
+  empID = document.getElementById("empID").value.trim();
+  if (!empID) return alert("กรุณากรอกรหัสพนักงานก่อนเริ่ม!");
+  document.getElementById("login").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = quiz[current];
+  document.getElementById("question").textContent = `ข้อที่ ${current + 1}: ${q.q}`;
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = ans;
+    btn.onclick = () => checkAnswer(i);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(i) {
+  if (i === quiz[current].correct) {
+    alert("✅ ตอบถูกต้อง!");
+    score++;
+  } else {
+    alert("❌ ตอบผิด!");
+  }
+  current++;
+  document.getElementById("score").textContent = `คะแนน: ${score}`;
+  if (current < quiz.length) showQuestion();
+  else endGame();
+}
+
+function endGame() {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("end").style.display = "block";
+  document.getElementById("finalText").textContent = `🎉 คุณได้คะแนน ${score}/${quiz.length}`;
+  sendData();
+}
+
+function sendData() {
+  fetch(scriptURL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: JSON.stringify({ EmployeeID: empID, Score: score })
+  });
+}
+</script>
+
+</body>
+</html>
